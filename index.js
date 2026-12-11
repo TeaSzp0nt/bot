@@ -6,11 +6,16 @@ const {
     GatewayIntentBits,
     Collection,
     REST,
-    Routes
+    Routes,
+    ActivityType
 } = require('discord.js');
 
 const fs = require('fs');
 const path = require('path');
+
+// ID rang wykluczonych z liczenia
+const CEO_ROLE_ID = '1578545022792638731';
+const ZARZAD_ROLE_ID = '1578545022792638730';
 
 // Tworzenie klienta Discord
 const client = new Client({
@@ -20,31 +25,40 @@ const client = new Client({
     ]
 });
 
-const CEO_ROLE_ID = '1578545022792638731';
-const ZARZAD_ROLE_ID = '1578545022792638730';
+// Lista komend
+client.commands = new Collection();
 
+// Aktualizacja statusu administratorów
 async function updateBotStatus() {
     try {
         const guild = await client.guilds.fetch(process.env.GUILD_ID);
-        await guild.members.fetch({ force: true });
 
-        const admins = guild.members.cache.filter(member =>
+        // Pobranie wszystkich członków serwera
+        const members = await guild.members.fetch();
+
+        // Liczenie osób z uprawnieniem Administrator
+        const admins = members.filter(member =>
             member.permissions.has('Administrator') &&
             !member.roles.cache.has(CEO_ROLE_ID) &&
             !member.roles.cache.has(ZARZAD_ROLE_ID)
         );
 
+        const count = admins.size;
+        const ending = count === 1
+            ? 'administratora'
+            : 'administratorów';
+
         client.user.setActivity(
-            `${admins.size} administratorów`,
-            { type: 3 }
+            `${count} ${ending}`,
+            { type: ActivityType.Watching }
         );
+
+        console.log(`Status zaktualizowany: ${count} ${ending}`);
+
     } catch (error) {
         console.error('Błąd aktualizacji statusu:', error);
     }
 }
-
-// Lista komend
-client.commands = new Collection();
 
 // Wczytywanie komend z folderu commands
 const commandsPath = path.join(__dirname, 'commands');
@@ -128,13 +142,17 @@ client.on('interactionCreate', async interaction => {
     }
 });
 
-// Uruchamianie bota
-client.once('ready', async () => {
+// Uruchomienie bota
+client.once('clientReady', async () => {
     console.log(`Zalogowano jako ${client.user.tag}`);
+
     await updateBotStatus();
+
+    // Aktualizacja co 5 minut
     setInterval(updateBotStatus, 5 * 60 * 1000);
 });
 
+// Start
 async function startBot() {
     try {
         await registerCommands();
@@ -143,5 +161,5 @@ async function startBot() {
         console.error('Nie udało się uruchomić bota:', error);
     }
 }
-jak
+
 startBot();
