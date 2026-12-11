@@ -26,7 +26,7 @@ const ZARZAD_ROLE_ID = '1578545022792638730';
 async function updateBotStatus() {
     try {
         const guild = await client.guilds.fetch(process.env.GUILD_ID);
-        await guild.members.fetch();
+        await guild.members.fetch({ force: true });
 
         const admins = guild.members.cache.filter(member =>
             member.permissions.has('Administrator') &&
@@ -143,5 +143,5 @@ async function startBot() {
         console.error('Nie udało się uruchomić bota:', error);
     }
 }
-
+jak
 startBot();
