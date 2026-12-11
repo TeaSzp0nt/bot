@@ -34,7 +34,7 @@ async function updateBotStatus() {
         const guild = await client.guilds.fetch(process.env.GUILD_ID);
 
         // Pobranie wszystkich członków serwera
-        const members = await guild.members.fetch();
+        const members = await guild.members.fetch({ force: true });
 
         // Liczenie osób z uprawnieniem Administrator
         const admins = members.filter(member =>
